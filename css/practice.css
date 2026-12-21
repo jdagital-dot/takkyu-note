@@ -63,6 +63,12 @@
 
 /* 見出し行（右端に「項目を編集」） */
 .pn-title-row { display: flex; justify-content: space-between; align-items: center; }
+.pn-title-links { display: flex; gap: 14px; align-items: center; }
+.pn-close-link { color: var(--pn-sub); }
+.pn-none {
+  border: 1.5px dashed var(--pn-frame); border-radius: 3px; padding: 0 12px; min-height: 36px; font-size: 13px;
+  color: var(--pn-sub); background: rgba(255,255,255,0.85); cursor: pointer;
+}
 .pn-edit-link {
   background: none; border: none; color: var(--pn-red); font-size: 12px; font-weight: 700; cursor: pointer;
   letter-spacing: 0; text-transform: none; padding: 0;

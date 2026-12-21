@@ -15,6 +15,9 @@ let dirty = false;
 let saving = false;
 let draftPlayerId = playerState.getCurrentPlayerId(); // 下書きがどの選手のものか
 
+// 記録済みの日は選択肢をたたみ、選んだものだけ出す。「変更する」で開いた欄（'time' | 'menu' | 'focus'）
+let expanded = new Set();
+
 // 項目の編集ダイアログの状態
 let editor = null; // { kind, settings }
 
@@ -31,6 +34,32 @@ function loadDraft() {
   const n = findNote(currentDate);
   draft = n ? clone(n) : emptyNote(currentDate);
   dirty = false;
+  expanded = new Set();
+}
+
+const isCollapsed = key => !!findNote(currentDate) && !expanded.has(key);
+
+// たたんだ欄：選んだものだけを並べる。押すと欄が開く
+function renderCollapsed(key, chips) {
+  return chips.length
+    ? chips.map(c => `<button type="button" class="pn-btn selected" data-action="expand" data-kind="${key}" data-label="${esc(c.label)}"${c.minutes != null ? ` data-minutes="${c.minutes}"` : ''}>${esc(c.text)}</button>`).join('')
+    : `<button type="button" class="pn-none" data-action="expand" data-kind="${key}">なし</button>`;
+}
+
+// 見出しの右端：たたんでいれば「変更する」、記録済みの日に開いていれば「閉じる」
+function renderToggle(key) {
+  if (!findNote(currentDate)) return '';
+  return isCollapsed(key)
+    ? `<button type="button" class="pn-edit-link" data-action="expand" data-kind="${key}">変更する</button>`
+    : `<button type="button" class="pn-edit-link pn-close-link" data-action="collapse" data-kind="${key}">閉じる</button>`;
+}
+
+function renderTimePicker() {
+  if (isCollapsed('time')) {
+    const o = TIME_OPTIONS.find(x => x.minutes === draft.minutes);
+    return renderCollapsed('time', o ? [{ label: o.label, text: o.label, minutes: o.minutes }] : []);
+  }
+  return TIME_OPTIONS.map(o => `<button type="button" class="pn-btn${draft.minutes === o.minutes ? ' selected' : ''}" data-action="time" data-minutes="${o.minutes}">${esc(o.label)}</button>`).join('');
 }
 
 function confirmDiscard() {
@@ -68,6 +97,9 @@ function ratingClass(r) {
 // ---- 描画 ----
 
 function renderPicker(kind) {
+  if (isCollapsed(kind)) {
+    return renderCollapsed(kind, draft.items.filter(i => i.kind === kind).map(i => ({ label: i.label, text: i.label })));
+  }
   // 今のノートに入っているが一覧に無い項目（後から非表示・削除したもの）も出して外せるようにする
   const labels = visibleItems(settings(), kind);
   draft.items.filter(i => i.kind === kind && !labels.includes(i.label)).forEach(i => labels.push(i.label));
@@ -142,17 +174,21 @@ export function render() {
       </div>
 
       <div class="form-section">
-        <div class="form-section-title"><span class="pn-mk">練習時間</span></div>
-        <div class="pn-grid" id="pn-time">
-          ${TIME_OPTIONS.map(o => `<button type="button" class="pn-btn${draft.minutes === o.minutes ? ' selected' : ''}" data-action="time" data-minutes="${o.minutes}">${esc(o.label)}</button>`).join('')}
+        <div class="form-section-title pn-title-row">
+          <span class="pn-mk">練習時間</span>
+          <span class="pn-title-links">${renderToggle('time')}</span>
         </div>
+        <div class="pn-grid" id="pn-time">${renderTimePicker()}</div>
       </div>
 
       ${KINDS.map(kind => `
       <div class="form-section">
         <div class="form-section-title pn-title-row">
           <span class="pn-mk">${KIND_LABEL[kind]}</span>
-          <button type="button" class="pn-edit-link" data-action="edit-items" data-kind="${kind}">項目を編集</button>
+          <span class="pn-title-links">
+            ${isCollapsed(kind) ? '' : `<button type="button" class="pn-edit-link" data-action="edit-items" data-kind="${kind}">項目を編集</button>`}
+            ${renderToggle(kind)}
+          </span>
         </div>
         <div class="pn-grid" id="pn-${kind}">${renderPicker(kind)}</div>
       </div>`).join('')}
@@ -245,6 +281,7 @@ async function editorSave() {
   if (!itemsSvc()) return;
   try {
     await itemsSvc().save(editor.settings);
+    expanded.add(editor.kind);
     editor = null;
     toast('項目を保存しました');
   } catch (e) {
@@ -279,6 +316,7 @@ async function save() {
     const saved = await svc().save({ ...draft, date: currentDate });
     draft = clone(saved);
     dirty = false;
+    expanded = new Set(); // 保存したら選択肢をたたむ
     toast('保存しました');
   } catch (e) {
     console.error('Failed to save practice note:', e);
@@ -333,6 +371,8 @@ function onClick(e) {
       dirty = true;
       render();
       break;
+    case 'expand': expanded.add(kind); render(); break;
+    case 'collapse': expanded.delete(kind); render(); break;
     case 'save': save(); break;
     case 'delete': remove(); break;
     case 'edit-items': openEditor(kind); break;
