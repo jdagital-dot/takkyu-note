@@ -68,7 +68,15 @@ test('練習ノート: 練習内容・意識することを選び、出来栄え
   await expect(card).not.toContainText('ツッツキ');
   await expect(card).toContainText('テストの一言');
 
-  // 同じ日を上書き（1日1件）
+  // 保存すると選択肢がたたまれ、選んだものだけが出る
+  await expect(page.locator('#pn-time button')).toHaveCount(1);
+  await expect(page.locator('#pn-menu button')).toHaveCount(1);
+  await expect(pick(page, 'menu', 'フォア打ち')).toHaveClass(/selected/);
+  await expect(page.locator('#pn-focus button')).toHaveCount(1);
+
+  // 同じ日を上書き（1日1件）。「変更する」で選択肢を開き直す
+  await page.click('.pn-edit-link[data-action="expand"][data-kind="time"]');
+  await expect(page.locator('#pn-time button')).toHaveCount(6);
   await page.click('#pn-time button:has-text("3h〜")');
   await page.click('#pn-save');
   await expect(page.locator('.pn-card-current')).toContainText('3h〜');
@@ -133,6 +141,7 @@ test('練習ノート: 同じ選手が設定し直されても、開いている
   await page.click('[data-action="prev-day"]');
   await page.click('[data-action="prev-day"]');
   const date = await page.locator('#pn-date').textContent();
+  await page.click('.pn-edit-link[data-action="expand"][data-kind="focus"]'); // 記録済みの日は選択肢がたたまれている
   await pick(page, 'focus', '集中').click();
   // ログイン直後の読み込みと同じく、同じ選手IDが設定し直される
   await page.evaluate(() => window.playerState.setCurrentPlayerId(window.playerState.getCurrentPlayerId()));

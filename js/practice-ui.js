@@ -15,6 +15,9 @@ let dirty = false;
 let saving = false;
 let draftPlayerId = playerState.getCurrentPlayerId(); // 下書きがどの選手のものか
 
+// 記録済みの日は選択肢をたたみ、選んだものだけ出す。「変更する」で開いた欄（'time' | 'menu' | 'focus'）
+let expanded = new Set();
+
 // 項目の編集ダイアログの状態
 let editor = null; // { kind, settings }
 
@@ -31,6 +34,32 @@ function loadDraft() {
   const n = findNote(currentDate);
   draft = n ? clone(n) : emptyNote(currentDate);
   dirty = false;
+  expanded = new Set();
+}
+
+const isCollapsed = key => !!findNote(currentDate) && !expanded.has(key);
+
+// たたんだ欄：選んだものだけを並べる。押すと欄が開く
+function renderCollapsed(key, chips) {
+  return chips.length
+    ? chips.map(c => `<button type="button" class="pn-btn selected" data-action="expand" data-kind="${key}" data-label="${esc(c.label)}"${c.minutes != null ? ` data-minutes="${c.minutes}"` : ''}>${esc(c.text)}</button>`).join('')
+    : `<button type="button" class="pn-none" data-action="expand" data-kind="${key}">なし</button>`;
+}
+
+// 見出しの右端：たたんでいれば「変更する」、記録済みの日に開いていれば「閉じる」
+function renderToggle(key) {
+  if (!findNote(currentDate)) return '';
+  return isCollapsed(key)
+    ? `<button type="button" class="pn-edit-link" data-action="expand" data-kind="${key}">変更する</button>`
+    : `<button type="button" class="pn-edit-link pn-close-link" data-action="collapse" data-kind="${key}">閉じる</button>`;
+}
+
+function renderTimePicker() {
+  if (isCollapsed('time')) {
+    const o = TIME_OPTIONS.find(x => x.minutes === draft.minutes);
+    return renderCollapsed('time', o ? [{ label: o.label, text: o.label, minutes: o.minutes }] : []);
+  }
+  return TIME_OPTIONS.map(o => `<button type="button" class="pn-btn${draft.minutes === o.minutes ? ' selected' : ''}" data-action="time" data-minutes="${o.minutes}">${esc(o.label)}</button>`).join('');
 }
 
 function confirmDiscard() {
@@ -68,6 +97,9 @@ function ratingClass(r) {
 // ---- 描画 ----
 
 function renderPicker(kind) {
+  if (isCollapsed(kind)) {
+    return renderCollapsed(kind, draft.items.filter(i => i.kind === kind).map(i => ({ label: i.label, text: i.label })));
+  }
   // 今のノートに入っているが一覧に無い項目（後から非表示・削除したもの）も出して外せるようにする
   const labels = visibleItems(settings(), kind);
   draft.items.filter(i => i.kind === kind && !labels.includes(i.label)).forEach(i => labels.push(i.label));
@@ -82,28 +114,27 @@ function renderRatingRows() {
   if (!items.length) {
     return '<div class="pn-rate-empty">上で練習内容・意識することを選ぶと、ここで出来栄えを付けられます</div>';
   }
-  return items.map(i => `
+  return '<div class="pn-rate-box">' + items.map(i => `
     <div class="pn-rate-row">
       <div class="pn-rate-label"><span class="pn-kind pn-kind-${i.kind}">${i.kind === 'menu' ? '練習' : '意識'}</span>${esc(i.label)}</div>
       <div class="pn-rate-btns">
-        ${RATINGS.map(r => `<button type="button" class="pn-rate-btn${i.rating === r ? ` on ${ratingClass(r)}` : ''}" data-action="rate" data-kind="${i.kind}" data-label="${esc(i.label)}" data-rating="${r}" aria-label="${esc(i.label)} ${r}">${r}</button>`).join('')}
+        ${RATINGS.map(r => `<button type="button" class="pn-rate-btn${i.rating != null && r <= i.rating ? ' fill' : ''}${i.rating === r ? ' on' : ''}" data-action="rate" data-kind="${i.kind}" data-label="${esc(i.label)}" data-rating="${r}" aria-label="${esc(i.label)} ${r}">${r}</button>`).join('')}
       </div>
-    </div>`).join('');
+    </div>`).join('') + '</div>';
 }
 
 function renderNoteCard(n) {
-  const chips = orderedItems(n).map(i =>
-    `<span class="pn-chip ${ratingClass(i.rating)}">${esc(i.label)}${i.rating ? `<b>${i.rating}</b>` : ''}</span>`).join('');
+  const items = orderedItems(n).map(i =>
+    `<span class="pn-row-item ${ratingClass(i.rating)}">${esc(i.label)}${i.rating ? `<b>${i.rating}</b>` : ''}</span>`).join('');
   const time = n.minutes == null ? '' : timeLabel(n.minutes);
   return `
     <div class="pn-card${n.date === currentDate ? ' pn-card-current' : ''}" data-action="open-date" data-date="${esc(n.date)}">
-      <div class="pn-card-head">
-        <span class="pn-card-date">${esc(dateLabel(n.date))}</span>
-        ${time ? `<span class="pn-card-time">${esc(time)}</span>` : ''}
-        ${n.source === 'paper' ? '<span class="pn-card-src">紙</span>' : ''}
-      </div>
-      ${chips ? `<div class="pn-chips">${chips}</div>` : ''}
-      ${n.memo ? `<div class="pn-card-memo">${esc(n.memo)}</div>` : ''}
+      <span class="pn-card-date">${esc(dateLabel(n.date))}${n.source === 'paper' ? '<span class="pn-card-src">紙</span>' : ''}</span>
+      <span class="pn-card-time">${esc(time)}</span>
+      <span class="pn-card-body">
+        ${items ? `<span class="pn-chips">${items}</span>` : ''}
+        ${n.memo ? `<span class="pn-card-memo">${esc(n.memo)}</span>` : ''}
+      </span>
     </div>`;
 }
 
@@ -117,16 +148,24 @@ export function render() {
   const name = playerName();
 
   root.innerHTML = `
-    <div class="header">
-      <h1>練習ノート</h1>
-      <p>${name ? `${esc(name)} ・ ` : ''}今週 <span id="pn-week-days">${week.days}</span>日・${esc(hoursLabel(week.minutes))}</p>
+    <div class="header pn-header">
+      <div class="pn-head-box">
+        <div class="pn-head-title">
+          <h1>練習ノート</h1>
+          ${name ? `<p>${esc(name)}</p>` : ''}
+        </div>
+        <div class="pn-head-date">
+          <span class="pn-head-date-key">DATE</span>
+          <span id="pn-date">${esc(dateLabel(currentDate))}</span>
+        </div>
+      </div>
     </div>
     <div class="form-container">
       <div class="form-section">
         <div class="pn-date-nav">
           <button type="button" class="pn-date-btn" data-action="prev-day" aria-label="前の日">◀</button>
           <div class="pn-date-label">
-            <span id="pn-date">${esc(dateLabel(currentDate))}</span>
+            <span class="pn-week">今週 <span id="pn-week-days">${week.days}</span>日・${esc(hoursLabel(week.minutes))}</span>
             ${existing ? '<span class="pn-saved-badge">記録済み</span>' : ''}
           </div>
           <button type="button" class="pn-date-btn" data-action="next-day" aria-label="次の日" ${isToday ? 'disabled' : ''}>▶</button>
@@ -135,38 +174,42 @@ export function render() {
       </div>
 
       <div class="form-section">
-        <div class="form-section-title">練習時間</div>
-        <div class="pn-grid" id="pn-time">
-          ${TIME_OPTIONS.map(o => `<button type="button" class="pn-btn${draft.minutes === o.minutes ? ' selected' : ''}" data-action="time" data-minutes="${o.minutes}">${esc(o.label)}</button>`).join('')}
+        <div class="form-section-title pn-title-row">
+          <span class="pn-mk">練習時間</span>
+          <span class="pn-title-links">${renderToggle('time')}</span>
         </div>
+        <div class="pn-grid" id="pn-time">${renderTimePicker()}</div>
       </div>
 
       ${KINDS.map(kind => `
       <div class="form-section">
         <div class="form-section-title pn-title-row">
-          <span>${KIND_LABEL[kind]}</span>
-          <button type="button" class="pn-edit-link" data-action="edit-items" data-kind="${kind}">項目を編集</button>
+          <span class="pn-mk">${KIND_LABEL[kind]}</span>
+          <span class="pn-title-links">
+            ${isCollapsed(kind) ? '' : `<button type="button" class="pn-edit-link" data-action="edit-items" data-kind="${kind}">項目を編集</button>`}
+            ${renderToggle(kind)}
+          </span>
         </div>
         <div class="pn-grid" id="pn-${kind}">${renderPicker(kind)}</div>
       </div>`).join('')}
 
       <div class="form-section">
-        <div class="form-section-title">出来栄え</div>
+        <div class="form-section-title"><span class="pn-mk">出来栄え</span></div>
         <p class="pn-help">${esc(RATING_HINT)}</p>
         <div id="pn-rates">${renderRatingRows()}</div>
       </div>
 
       <div class="form-section">
-        <div class="form-section-title">一言（任意）</div>
+        <div class="form-section-title"><span class="pn-mk">一言（任意）</span></div>
         <input type="text" id="pn-memo" class="pn-memo" maxlength="100" placeholder="例：打点を前にしたらミスが減った" value="${esc(draft.memo)}">
       </div>
 
       <button type="button" class="pn-save-btn" id="pn-save" data-action="save" ${saving ? 'disabled' : ''}>${saving ? '保存中…' : existing ? '更新する' : '保存する'}</button>
       ${existing ? '<button type="button" class="pn-delete-link" data-action="delete">この日のノートを削除</button>' : ''}
 
-      <div class="section-title pn-list-title">最近のノート</div>
+      <div class="form-section-title pn-list-title"><span class="pn-mk">最近のノート</span></div>
       <div id="pn-list">
-        ${all.length ? all.slice(0, 30).map(renderNoteCard).join('') : '<div class="pn-empty">まだノートはありません。今日の練習から記録してみましょう。</div>'}
+        ${all.length ? `<div class="pn-table">${all.slice(0, 30).map(renderNoteCard).join('')}</div>` : '<div class="pn-empty">まだノートはありません。今日の練習から記録してみましょう。</div>'}
       </div>
     </div>
     ${renderEditor()}`;
@@ -238,6 +281,7 @@ async function editorSave() {
   if (!itemsSvc()) return;
   try {
     await itemsSvc().save(editor.settings);
+    expanded.add(editor.kind);
     editor = null;
     toast('項目を保存しました');
   } catch (e) {
@@ -272,6 +316,7 @@ async function save() {
     const saved = await svc().save({ ...draft, date: currentDate });
     draft = clone(saved);
     dirty = false;
+    expanded = new Set(); // 保存したら選択肢をたたむ
     toast('保存しました');
   } catch (e) {
     console.error('Failed to save practice note:', e);
@@ -326,6 +371,8 @@ function onClick(e) {
       dirty = true;
       render();
       break;
+    case 'expand': expanded.add(kind); render(); break;
+    case 'collapse': expanded.delete(kind); render(); break;
     case 'save': save(); break;
     case 'delete': remove(); break;
     case 'edit-items': openEditor(kind); break;
