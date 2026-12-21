@@ -108,7 +108,7 @@
 .pn-card-src { display: block; width: fit-content; margin-top: 3px; font-size: 10px; color: #6a5acd; border: 1px solid #6a5acd; border-radius: 3px; padding: 0 3px; font-weight: 600; }
 .pn-card-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .pn-chips { display: flex; flex-wrap: wrap; column-gap: 8px; row-gap: 2px; }
-.pn-row-item { color: var(--pn-ink); white-space: nowrap; }
+.pn-row-item { color: var(--pn-ink); min-width: 0; overflow-wrap: anywhere; }
 .pn-row-item b { margin-left: 2px; }
 .pn-row-item.pn-r-high b { color: #2e7d32; }
 .pn-row-item.pn-r-mid b { color: #455a64; }
