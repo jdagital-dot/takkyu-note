@@ -266,23 +266,123 @@
     color: #e53935;
   }
 
-  .score-inputs {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-  }
-  .score-set {
-    display: flex;
+  /* 詳細入力: 名前とセット数の下に点数ボタンと名前ボタン、その下に入力済みのセット（2タップで1セット） */
+  .sb-head, .sb-row {
+    display: grid;
+    grid-template-columns: 1fr 76px 1fr;
     align-items: center;
-    gap: 10px;
-    padding: 10px 12px;
-    background: #fafafa;
-    border-radius: 12px;
-    border: 1.5px solid #e8e8e8;
-    transition: border-color 0.2s;
   }
-  .score-set.set-done-win { border-color: #4CAF50; background: #f1faf1; }
-  .score-set.set-done-lose { border-color: #F44336; background: #fff5f5; }
+  .sb-head { padding: 0 34px 8px; }
+  .sb-name {
+    font-size: 13px;
+    font-weight: 700;
+    color: #1a1a2e;
+    text-align: center;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .sb-total {
+    font-size: 24px;
+    font-weight: 800;
+    color: #1a1a2e;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+  .sb-rows { margin-top: 14px; }
+  .sb-row {
+    position: relative;
+    width: 100%;
+    min-height: 44px;
+    padding: 0 34px;
+    border: none;
+    border-top: 1px solid #f0f0f0;
+    background: none;
+    font-family: inherit;
+    cursor: pointer;
+  }
+  .sb-row.editing { background: #fff5f5; }
+  .sb-pt {
+    font-size: 19px;
+    font-weight: 700;
+    color: #aaa;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+  .sb-pt.won { color: #1a1a2e; font-weight: 800; }
+  .sb-label { font-size: 11px; font-weight: 700; color: #999; text-align: center; }
+  .sb-row .edit-mark { position: absolute; right: 10px; }
+  .sb-ask {
+    margin-top: 14px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #555;
+    line-height: 1.5;
+  }
+  .sb-pts {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .sb-deuce-label { margin-top: 12px; font-size: 11px; font-weight: 700; color: #999; }
+  .sb-pt-btn {
+    height: 48px;
+    border: 1.5px solid #e8e8e8;
+    border-radius: 10px;
+    background: #fafafa;
+    color: #1a1a2e;
+    font-size: 19px;
+    font-weight: 700;
+    font-family: inherit;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+    padding: 0;
+  }
+  .sb-pt-btn.more { font-size: 14px; color: #555; }
+  .sb-pt-btn.selected { border-color: #e53935; background: #fff5f5; color: #e53935; }
+  .sb-winners { display: flex; gap: 10px; margin-top: 14px; }
+  .sb-win-btn {
+    flex: 1;
+    min-width: 0;
+    height: 64px;
+    border: none;
+    border-radius: 12px;
+    background: #1a1a2e;
+    color: #fff;
+    font-family: inherit;
+    cursor: pointer;
+    padding: 0 8px;
+  }
+  .sb-win-btn:disabled { background: #ececef; color: #999; cursor: default; }
+  .sb-win-name {
+    display: block;
+    font-size: 15px;
+    font-weight: 700;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .sb-win-score { display: block; font-size: 12px; margin-top: 3px; font-variant-numeric: tabular-nums; }
+  .sb-result { margin-top: 14px; text-align: center; font-size: 15px; font-weight: 800; }
+  .sb-result.win { color: #2e7d32; }
+  .sb-result.lose { color: #c62828; }
+  .sb-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .sb-act {
+    flex: 1;
+    min-height: 44px;
+    border: 1.5px solid #e8e8e8;
+    border-radius: 10px;
+    background: #fff;
+    color: #555;
+    font-size: 13px;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    padding: 0 8px;
+  }
+  .sb-act.danger { border-color: #ffcdd2; color: #c62828; }
+
   /* かんたん入力（ゲームカウント）。0〜4の狭い範囲なのでタップで選ぶ */
   .game-count-row {
     display: flex;
@@ -325,91 +425,6 @@
     padding-top: 2px;
   }
   .game-count-hint.warn { color: #c62828; font-weight: 600; }
-
-  /* 入力済みのセットだけに出る取り消しボタン（0まで戻す手間をなくす） */
-  .set-clear-btn {
-    flex-shrink: 0;
-    width: 26px;
-    height: 26px;
-    border-radius: 50%;
-    border: none;
-    background: #ececef;
-    color: #888;
-    font-size: 14px;
-    line-height: 1;
-    font-family: inherit;
-    cursor: pointer;
-    padding: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-  .set-clear-btn:active { background: #ddd; }
-  .score-set-label {
-    font-size: 11px;
-    font-weight: 700;
-    color: #999;
-    width: 36px;
-    flex-shrink: 0;
-    letter-spacing: 0.3px;
-  }
-  .score-pair {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    flex: 1;
-    justify-content: center;
-  }
-  .score-player {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 3px;
-  }
-  .score-player-label {
-    font-size: 10px;
-    color: #aaa;
-    font-weight: 600;
-  }
-  /* 縦スクロールホイール式スコア入力 */
-  .wheel-wrap {
-    position: relative;
-    width: 68px;
-    border: 1.5px solid #e0e0e0;
-    border-radius: 12px;
-    background: #fff;
-    overflow: hidden;
-  }
-  .wheel-highlight {
-    position: absolute; left: 3px; right: 3px; top: 40px; height: 40px;
-    background: rgba(229,57,53,0.07);
-    border: 1.5px solid #e53935;
-    border-radius: 9px;
-    pointer-events: none;
-    z-index: 2;
-  }
-  .score-wheel {
-    height: 120px;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    touch-action: pan-y;
-    scroll-snap-type: y mandatory;
-    scrollbar-width: none;
-    -ms-overflow-style: none;
-    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 32%, #000 68%, transparent 100%);
-    mask-image: linear-gradient(to bottom, transparent 0, #000 32%, #000 68%, transparent 100%);
-  }
-  .score-wheel::-webkit-scrollbar { display: none; }
-  .wheel-item {
-    height: 40px;
-    display: flex; align-items: center; justify-content: center;
-    scroll-snap-align: center;
-    font-size: 21px;
-    font-weight: 800;
-    color: #1a1a2e;
-    font-variant-numeric: tabular-nums;
-  }
-  .wheel-pad { height: 40px; }
 
   /* ピッカーの絞り込みセレクト */
   .picker-filter {
@@ -555,45 +570,7 @@
     padding: 8px 10px;
   }
 
-  /* 決着したセットのコンパクト表示（タップで再度開ける） */
-  .score-set.compact {
-    cursor: pointer;
-    user-select: none;
-    transition: transform 0.1s;
-  }
-  .score-set.compact:active { transform: scale(0.98); }
-  .score-set-result {
-    flex: 1;
-    text-align: center;
-    font-size: 18px;
-    font-weight: 800;
-    color: #1a1a2e;
-    font-variant-numeric: tabular-nums;
-    letter-spacing: 1px;
-  }
   .edit-mark { font-size: 13px; color: #bbb; margin-left: 6px; }
-  .score-sep { font-size: 16px; color: #ccc; font-weight: 700; padding: 0 4px; }
-  .set-result-badge {
-    font-size: 11px;
-    font-weight: 700;
-    padding: 3px 8px;
-    border-radius: 20px;
-    min-width: 32px;
-    text-align: center;
-  }
-  .set-result-win { background: #e8f5e9; color: #2e7d32; }
-  .set-result-lose { background: #ffebee; color: #c62828; }
-  .set-result-none { background: #f0f0f0; color: #ccc; }
-  .add-set-btn {
-    border: 2px dashed #e0e0e0;
-    border-radius: 8px;
-    padding: 8px 12px;
-    font-size: 12px;
-    color: #aaa;
-    cursor: pointer;
-    background: none;
-    font-family: inherit;
-  }
 
   .tag-grid {
     display: flex;
@@ -1134,7 +1111,7 @@
         <div class="form-row">
           <label for="opponent-name">相手の名前</label>
           <div class="opponent-field">
-            <input type="text" id="opponent-name" placeholder="例：田中 太郎">
+            <input type="text" id="opponent-name" placeholder="例：田中 太郎" oninput="updateScoreNames()">
             <button class="pick-btn" onclick="openPicker()" title="履歴から選ぶ" aria-label="アドレス帳・履歴から選ぶ">🔍</button>
           </div>
         </div>
@@ -1243,8 +1220,7 @@
         </div>
 
         <div id="score-detail-area">
-          <div class="score-inputs" id="score-inputs"></div>
-          <button class="add-set-btn" onclick="addSet()" style="margin-top: 10px;">＋ セット追加</button>
+          <div id="score-board"></div>
         </div>
 
         <div id="score-simple-area" style="display:none;">
@@ -1470,8 +1446,7 @@ let selectedHand = '';
 let selectedGender = '';
 let selectedTags = [];
 let editingMatchId = null;
-let setCount = 0;
-let setScores = [];
+let setScores = [];      // 決着したセットだけが入る [{my, opp}, ...]
 
 // アドレス帳（クラウド同期、Phase 1D）
 let addressBook = [];
@@ -1527,6 +1502,7 @@ function fillOpponent(p) {
     b.classList.toggle('selected', b.dataset.type === selectedType);
   });
 
+  updateScoreNames();
   closePicker();
   closeAbModal();
   showToast(`✓ ${p.name || p.team} の情報を入力しました`);
@@ -1998,88 +1974,197 @@ async function deleteAbEntry() {
 
 // 記録送信時に履歴として自動保存（addressBookに未登録なら追加しない、履歴はmatchesから取得）
 
-function isSetDone(my, opp) {
-  if (my >= 11 && my - opp >= 2) return 'win';
-  if (opp >= 11 && opp - my >= 2) return 'lose';
-  return null;
+/* ===== 詳細入力: 取られた側の点数 → 取った人の名前、の2タップで1セット ===== */
+const MAX_SETS = 7;
+const MAX_LOSER_POINT = 28;   // 30-28 まで
+let setPick = null;           // 選んだ点数（取られた側）。未選択は null
+let setEditIdx = null;        // 直しているセットの番号。null なら次のセットを入力中
+let setMoreOpen = false;      // 14点以上のボタンを開いているか
+let setContinue = false;      // 3セット先取のあとも続けて入れるか（7セットマッチ用）
+let setClearArmed = false;    // 「結果を消す」を1回押した状態か
+
+const winnerPoint = loser => (loser <= 9 ? 11 : loser + 2);
+
+function setWins() {
+  const my = setScores.filter(s => s.my > s.opp).length;
+  return { my, opp: setScores.length - my };
 }
 
-const WHEEL_ITEM_H = 40;
-const WHEEL_MAX = 30;
-let _wheelTimers = {};  // "idx-side" -> debounce タイマー
-let _wheelProg = {};    // "idx-side" -> プログラムスクロール中フラグ
+function scoreNames() {
+  return {
+    my: getCurrentPlayer()?.name || '自分',
+    opp: document.getElementById('opponent-name').value.trim() || '相手',
+  };
+}
 
-function buildWheel(idx, side) {
-  let items = '<div class="wheel-pad"></div>';
-  for (let v = 0; v <= WHEEL_MAX; v++) items += `<div class="wheel-item">${v}</div>`;
-  items += '<div class="wheel-pad"></div>';
+// 相手の名前を入力している間は、名前の部分だけ書き換える
+function updateScoreNames() {
+  const names = scoreNames();
+  document.querySelectorAll('#score-board [data-name]').forEach(el => {
+    el.textContent = names[el.dataset.name];
+  });
+}
+
+function resetScoreInput(sets = []) {
+  setScores = sets;
+  setPick = null;
+  setEditIdx = null;
+  setMoreOpen = false;
+  setContinue = false;
+  setClearArmed = false;
+  renderScoreBoard();
+}
+
+function renderScorePad() {
+  const no = (setEditIdx ?? setScores.length) + 1;
+  const btn = v => `<button type="button" class="sb-pt-btn${setPick === v ? ' selected' : ''}" data-point="${v}" aria-pressed="${setPick === v}" onclick="pickSetPoint(${v})">${v}</button>`;
+  const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => btn(a + i)).join('');
+  const more = setMoreOpen
+    ? range(14, MAX_LOSER_POINT)
+    : '<button type="button" class="sb-pt-btn more" onclick="openMorePoints()">14〜</button>';
+  const winBtn = side => {
+    let score = '点数を選ぶと押せます';
+    if (setPick !== null) {
+      const w = winnerPoint(setPick);
+      score = side === 'my' ? `${w} − ${setPick}` : `${setPick} − ${w}`;
+    }
+    return `<button type="button" class="sb-win-btn" data-winner="${side}" onclick="pickSetWinner('${side}')" ${setPick === null ? 'disabled' : ''}>
+        <span class="sb-win-name" data-name="${side}"></span><span class="sb-win-score">${score}</span>
+      </button>`;
+  };
   return `
-    <div class="wheel-wrap">
-      <div class="wheel-highlight"></div>
-      <div class="score-wheel" data-set-idx="${idx}" data-side="${side}" onscroll="onWheelScroll(this)" aria-label="第${idx+1}セット ${side === 'my' ? '自分' : '相手'}の点数">${items}</div>
-    </div>`;
+    <div class="sb-ask">第${no}セット${setEditIdx !== null ? 'を直す' : ''}：取られた側の点数</div>
+    <div class="sb-pts">${range(0, 9)}</div>
+    <div class="sb-deuce-label">デュース</div>
+    <div class="sb-pts">${range(10, 13)}${more}</div>
+    <div class="sb-ask">セットを取った人</div>
+    <div class="sb-winners">${winBtn('my')}${winBtn('opp')}</div>`;
 }
 
-function renderSetRow(idx) {
-  const wrap = document.getElementById('score-inputs');
-  const existing = wrap.querySelector(`[data-set="${idx}"]`);
-  const s = setScores[idx];
-  const done = isSetDone(s.my, s.opp);
+function renderScoreBoard() {
+  const wins = setWins();
+  const top = Math.max(wins.my, wins.opp);
+  const canAdd = setScores.length < MAX_SETS && top < 4;
+  const decided = top >= 3 && !(setContinue && canAdd);
+  const editing = setEditIdx !== null;
 
-  // 決着済みのセットは初期状態でコンパクト表示にする
-  if (s.collapsed === undefined) s.collapsed = !!done;
+  const rows = setScores.map((s, i) => `
+    <button type="button" class="sb-row${setEditIdx === i ? ' editing' : ''}" data-set="${i}" onclick="editSet(${i})" aria-label="第${i + 1}セット ${s.my}対${s.opp} を直す">
+      <span class="sb-pt${s.my > s.opp ? ' won' : ''}">${s.my}</span>
+      <span class="sb-label">第${i + 1}セット</span>
+      <span class="sb-pt${s.opp > s.my ? ' won' : ''}">${s.opp}</span>
+      <span class="edit-mark" aria-hidden="true">✎</span>
+    </button>`).join('');
 
-  const stateClass = done === 'win' ? 'set-done-win' : done === 'lose' ? 'set-done-lose' : '';
-  const badgeHtml = `
-      <span class="set-result-badge ${done === 'win' ? 'set-result-win' : done === 'lose' ? 'set-result-lose' : 'set-result-none'}">
-        ${done === 'win' ? '勝ち' : done === 'lose' ? '負け' : '—'}
-      </span>`;
-
-  // 何か入力されているセットにだけ取り消しボタンを出す（空のセットには不要）
-  const clearBtnHtml = (s.my > 0 || s.opp > 0)
-    ? `<button type="button" class="set-clear-btn" onclick="event.stopPropagation(); clearSet(${idx});" aria-label="第${idx+1}セットのスコアを取り消す">×</button>`
+  const result = decided && !editing
+    ? `<div class="sb-result ${wins.my > wins.opp ? 'win' : 'lose'}">${wins.my > wins.opp ? '勝ち' : '負け'}（${wins.my} − ${wins.opp}）</div>`
     : '';
 
-  let html;
-  if (s.collapsed && done) {
-    // コンパクト表示（タップで再び開いて修正できる）
-    html = `
-    <div class="score-set compact ${stateClass}" data-set="${idx}" onclick="expandSet(${idx})" role="button" aria-label="第${idx+1}セットのスコアを修正">
-      <span class="score-set-label">第${idx+1}セット</span>
-      <span class="score-set-result">${s.my} − ${s.opp}</span>
-      ${badgeHtml}
-      <span class="edit-mark" aria-hidden="true">✎</span>
-      ${clearBtnHtml}
-    </div>`;
+  const act = (fn, label, cls = '') => `<button type="button" class="sb-act${cls}" onclick="${fn}">${label}</button>`;
+  let actions = '';
+  if (editing) {
+    actions = act('cancelSetEdit()', '直すのをやめる') + act('removeEditingSet()', 'このセットを消す', ' danger');
   } else {
-    html = `
-    <div class="score-set ${stateClass}" data-set="${idx}">
-      <span class="score-set-label">第${idx+1}セット</span>
-      <div class="score-pair">
-        <div class="score-player">
-          <span class="score-player-label">自分</span>
-          ${buildWheel(idx, 'my')}
-        </div>
-        <span class="score-sep">−</span>
-        <div class="score-player">
-          <span class="score-player-label">相手</span>
-          ${buildWheel(idx, 'opp')}
-        </div>
-      </div>
-      ${badgeHtml}
-      ${clearBtnHtml}
-    </div>`;
+    if (decided && canAdd) actions += act('continueSets()', '続ける');
+    if (setScores.length || setPick !== null) actions += act('undoSet()', '1つ戻る');
+    if (setScores.length) actions += act('clearSets()', setClearArmed ? 'もう一度押すと消えます' : '結果を消す', ' danger');
   }
 
-  if (existing) {
-    existing.outerHTML = html;
+  // セットの一覧は入力ボタンの下に置く（セットが増えてもボタンの位置が動かないように）
+  document.getElementById('score-board').innerHTML = `
+    <div class="sb-head">
+      <span class="sb-name" data-name="my"></span>
+      <span class="sb-total">${wins.my} − ${wins.opp}</span>
+      <span class="sb-name" data-name="opp"></span>
+    </div>
+    ${result}
+    ${decided && !editing ? '' : renderScorePad()}
+    ${rows ? `<div class="sb-rows">${rows}</div>` : ''}
+    ${actions ? `<div class="sb-actions">${actions}</div>` : ''}`;
+  updateScoreNames();
+}
+
+function pickSetPoint(v) {
+  setPick = v;
+  setClearArmed = false;
+  renderScoreBoard();
+}
+
+function openMorePoints() {
+  setMoreOpen = true;
+  renderScoreBoard();
+}
+
+function pickSetWinner(side) {
+  if (setPick === null) return;
+  const w = winnerPoint(setPick);
+  const s = side === 'my' ? { my: w, opp: setPick } : { my: setPick, opp: w };
+  if (setEditIdx !== null) setScores[setEditIdx] = s;
+  else setScores.push(s);
+  setPick = null;
+  setEditIdx = null;
+  setMoreOpen = false;
+  setClearArmed = false;
+  renderScoreBoard();
+}
+
+// 入力済みのセットを押すと、そのセットだけ直せる
+function editSet(idx) {
+  if (setEditIdx === idx) { cancelSetEdit(); return; }
+  const s = setScores[idx];
+  setEditIdx = idx;
+  setPick = Math.min(s.my, s.opp);
+  setMoreOpen = setPick >= 14;
+  setClearArmed = false;
+  renderScoreBoard();
+}
+
+function cancelSetEdit() {
+  setEditIdx = null;
+  setPick = null;
+  setMoreOpen = false;
+  renderScoreBoard();
+}
+
+function removeEditingSet() {
+  setScores.splice(setEditIdx, 1);
+  cancelSetEdit();
+}
+
+function continueSets() {
+  setContinue = true;
+  setClearArmed = false;
+  renderScoreBoard();
+}
+
+// 直前の1タップを取り消す（点数の選択 → 最後のセットの名前、の順に戻る）
+function undoSet() {
+  setClearArmed = false;
+  if (setPick !== null) {
+    setPick = null;
   } else {
-    wrap.insertAdjacentHTML('beforeend', html);
+    const s = setScores.pop();
+    setPick = s ? Math.min(s.my, s.opp) : null;
   }
-  if (!(s.collapsed && done)) {
-    setWheelPosition(idx, 'my', s.my, false);
-    setWheelPosition(idx, 'opp', s.opp, false);
+  setMoreOpen = setPick !== null && setPick >= 14;
+  renderScoreBoard();
+}
+
+function clearSets() {
+  if (!setClearArmed) {
+    setClearArmed = true;
+    renderScoreBoard();
+    return;
   }
+  resetScoreInput();
+}
+
+// 点数だけ選んで名前を押していない状態か（そのまま保存するとそのセットが抜ける）
+function hasUnfinishedSet() {
+  if (setPick === null) return false;
+  if (setEditIdx === null) return true;
+  const s = setScores[setEditIdx];
+  return setPick !== Math.min(s.my, s.opp);
 }
 
 /* ===== スコアの入力方法（詳細／かんたん） ===== */
@@ -2099,7 +2184,7 @@ function setScoreMode(mode, silent = false) {
     try { localStorage.setItem(SCORE_MODE_KEY, scoreMode); } catch {}
   }
   if (scoreMode === 'simple') renderGameCount();
-  else syncAllWheels();
+  else renderScoreBoard();
 }
 
 function applySavedScoreMode() {
@@ -2140,118 +2225,6 @@ function updateGameCountHint() {
       ? `勝ち（${gameCount.my} − ${gameCount.opp}）として記録します。`
       : `負け（${gameCount.my} − ${gameCount.opp}）として記録します。`;
   }
-}
-
-// セットのスコアを一発で取り消す（0まで手で戻さなくて済むように）
-function clearSet(idx) {
-  const s = setScores[idx];
-  if (!s) return;
-  s.my = 0;
-  s.opp = 0;
-  s.collapsed = false;
-  renderSetRow(idx);
-}
-
-// コンパクト表示のセットをタップで開く
-function expandSet(idx) {
-  const s = setScores[idx];
-  if (!s) return;
-  s.collapsed = false;
-  renderSetRow(idx);
-}
-
-
-function autoCalcOther(val) {
-  if (val <= 9)  return 11;     // 相手が勝った標準
-  if (val === 10) return 12;    // デュース・相手が12で勝ち
-  if (val === 11) return 9;     // 自分が11-9で勝ち
-  return val - 2;               // デュース・自分が2点差で勝ち
-}
-
-function onWheelScroll(el) {
-  const key = el.dataset.setIdx + '-' + el.dataset.side;
-  clearTimeout(_wheelTimers[key]);
-  if (_wheelProg[key]) {
-    // プログラムによるスクロール中はコミットしない（停止後にフラグ解除）
-    _wheelTimers[key] = setTimeout(() => { _wheelProg[key] = false; }, 200);
-    return;
-  }
-  _wheelTimers[key] = setTimeout(() => {
-    const val = Math.max(0, Math.min(WHEEL_MAX, Math.round(el.scrollTop / WHEEL_ITEM_H)));
-    commitWheel(parseInt(el.dataset.setIdx), el.dataset.side, val);
-  }, 170);
-}
-
-function commitWheel(idx, side, val) {
-  const s = setScores[idx];
-  if (!s) return;
-  const other = side === 'my' ? 'opp' : 'my';
-  s[side] = val;
-  // 値があれば反対側を自動計算（負けた側を合わせると勝った側に11が入る）
-  if (val > 0) s[other] = autoCalcOther(val);
-  if (isSetDone(s.my, s.opp)) {
-    // 判定バッジの表示と畳みを同時に行う（確定スコア＋勝敗入りのコンパクト表示へ一発で切り替え）
-    s.collapsed = true;
-    renderSetRow(idx);
-  } else {
-    updateSetStatus(idx);
-    if (val > 0) setWheelPosition(idx, other, s[other], true);
-  }
-  maybeAutoAddSet();
-}
-
-function setWheelPosition(idx, side, val, smooth) {
-  const el = document.querySelector(`.score-wheel[data-set-idx="${idx}"][data-side="${side}"]`);
-  if (!el) return;
-  const key = idx + '-' + side;
-  _wheelProg[key] = true;
-  clearTimeout(_wheelTimers[key]);
-  el.scrollTo({ top: val * WHEEL_ITEM_H, behavior: smooth ? 'smooth' : 'auto' });
-  _wheelTimers[key] = setTimeout(() => { _wheelProg[key] = false; }, smooth ? 450 : 120);
-}
-
-// 記録画面を開いたときにホイール位置を setScores と同期する
-// （画面が非表示の間は scrollTop が効かないため）
-function syncAllWheels() {
-  requestAnimationFrame(() => {
-    setScores.forEach((s, idx) => {
-      setWheelPosition(idx, 'my', s.my, false);
-      setWheelPosition(idx, 'opp', s.opp, false);
-    });
-  });
-}
-
-function updateSetStatus(idx) {
-  const row = document.querySelector(`[data-set="${idx}"]`);
-  if (!row) return;
-  const s = setScores[idx];
-  const done = isSetDone(s.my, s.opp);
-  row.classList.toggle('set-done-win', done === 'win');
-  row.classList.toggle('set-done-lose', done === 'lose');
-  const badge = row.querySelector('.set-result-badge');
-  badge.className = 'set-result-badge ' + (done === 'win' ? 'set-result-win' : done === 'lose' ? 'set-result-lose' : 'set-result-none');
-  badge.textContent = done === 'win' ? '勝ち' : done === 'lose' ? '負け' : '—';
-}
-
-// 全セットが決着していて試合が続く可能性があれば、次のセット行を自動で追加する
-// （5セットマッチ=3セット先取を想定。3セットマッチで余った空行は保存時に無視されるので無害）
-function maybeAutoAddSet() {
-  if (setScores.length >= 7) return;
-  let my = 0, opp = 0;
-  for (const s of setScores) {
-    const done = isSetDone(s.my, s.opp);
-    if (!done) return; // 入力途中のセットがあるうちは追加しない
-    if (done === 'win') my++; else opp++;
-  }
-  if (Math.max(my, opp) >= 3) return; // 3セット先取で決着済み
-  addSet();
-}
-
-function initSets() {
-  setScores = [];
-  setCount = 0;
-  document.getElementById('score-inputs').innerHTML = '';
-  for (let i = 0; i < 3; i++) addSet();
 }
 
 function renderMatches() {
@@ -2830,15 +2803,7 @@ function startEditMatch(id) {
     b.classList.toggle('selected', selectedTags.includes(b.textContent.trim()));
   });
 
-  const parsed = parseScoreText(m.score);
-  setScores = [];
-  setCount = 0;
-  document.getElementById('score-inputs').innerHTML = '';
-  if (parsed.length > 0) {
-    parsed.forEach(s => { setScores.push(s); setCount++; renderSetRow(setScores.length - 1); });
-  } else {
-    for (let i = 0; i < 3; i++) addSet();
-  }
+  resetScoreInput(parseScoreText(m.score));
 
   // かんたん記録の試合はかんたんモードで開く。
   // silent=true にして、編集のたびに普段の入力方法の好みが書き換わらないようにする。
@@ -2866,7 +2831,7 @@ function showScreen(name) {
   const navItem = document.getElementById('nav-' + name);
   if (navItem) navItem.classList.add('active');
   document.getElementById('fab').style.display = name === 'home' ? 'flex' : 'none';
-  if (name === 'record') syncAllWheels();
+  if (name === 'record') renderScoreBoard(); // 選手の切替を名前に反映する
   if (name === 'practice' && window.practiceUI) window.practiceUI.open();
 }
 
@@ -2931,13 +2896,6 @@ function toggleTag(el) {
   }
 }
 
-function addSet() {
-  const idx = setCount;
-  setScores.push({ my: 0, opp: 0 });
-  setCount++;
-  renderSetRow(idx);
-}
-
 let _pendingMatchForAb = null;
 
 function todayStr() {
@@ -2994,15 +2952,28 @@ async function submitRecord() {
     return;
   }
 
-  let scoreText = '';
-  let myWins = 0, oppWins = 0;
-  setScores.forEach(s => {
-    const done = isSetDone(s.my, s.opp);
-    if (!done) return;
-    if (scoreText) scoreText += ', ';
-    scoreText += `${s.my}-${s.opp}`;
-    if (done === 'win') myWins++; else oppWins++;
-  });
+  const isEditing = editingMatchId !== null;
+  const scoreText = setScores.map(s => `${s.my}-${s.opp}`).join(', ');
+  const wins = setWins();
+  let isWin = isSimple ? gameCount.my > gameCount.opp : wins.my > wins.opp;
+
+  if (!isSimple) {
+    if (hasUnfinishedSet()) {
+      showToast('セットを取った人の名前を押してください', true);
+      return;
+    }
+    if (wins.my === wins.opp) {
+      // 点数だけでは勝敗が決まらない。スコアなしで残っている過去の記録などは、
+      // スコアを変えていなければ元の勝敗のまま更新できるようにする。
+      const original = isEditing ? matches.find(m => m.id === editingMatchId) : null;
+      const unchanged = original && original.gamesWon == null && (original.score || '—') === (scoreText || '—');
+      if (!unchanged) {
+        showToast(setScores.length ? 'セット数が同じで、勝敗が決まりません' : 'スコアを入れてください', true);
+        return;
+      }
+      isWin = original.win;
+    }
+  }
 
   const newMatch = {
     date: document.getElementById('match-date').value || undefined,
@@ -3019,12 +2990,11 @@ async function submitRecord() {
     score: isSimple ? null : (scoreText || '—'),
     gamesWon: isSimple ? gameCount.my : null,
     gamesLost: isSimple ? gameCount.opp : null,
-    win: isSimple ? gameCount.my > gameCount.opp : myWins > oppWins,
+    win: isWin,
     tags: [...selectedTags],
     memo: document.getElementById('match-memo').value
   };
 
-  const isEditing = editingMatchId !== null;
   let savedMatch = null;
   const prevLabel = btn.textContent;
   btn.dataset.busy = '1';
@@ -3064,7 +3034,7 @@ async function submitRecord() {
   selectedType = '';
   selectedTags = [];
   document.querySelector('.submit-btn').textContent = '記録する';
-  initSets();
+  resetScoreInput();
   gameCount = { my: 0, opp: 0 };
   // 編集で一時的に切り替わっていても、普段の入力方法に戻す
   applySavedScoreMode();
@@ -3184,7 +3154,7 @@ window.renderMatches = function() {
 window.showScreen = showScreen;
 
 loadFromStorage();
-initSets();
+resetScoreInput();
 document.getElementById('match-date').value = todayStr();
 applyLastDefaults();
 applySavedScoreMode();

@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { setWheelScore } from './helpers/wheel.js';
+import { enterSet } from './helpers/score.js';
 
 test('デモモード: 登録なしで体験でき、記録もできる', async ({ page }) => {
   await page.goto('/');
@@ -22,9 +22,9 @@ test('デモモード: 登録なしで体験でき、記録もできる', async 
   const before = await page.locator('.match-card').count();
   await page.click('#nav-record');
   await page.fill('#opponent-name', 'デモ対戦相手');
-  await setWheelScore(page, 0, 'my', 11);
-  await setWheelScore(page, 1, 'my', 11);
-  await setWheelScore(page, 2, 'my', 11);
+  await enterSet(page, 9, 'my');
+  await enterSet(page, 9, 'my');
+  await enterSet(page, 9, 'my');
   await page.click('button.submit-btn');
   await page.waitForSelector('#screen-home.active', { timeout: 10000 });
   await page.waitForTimeout(600);

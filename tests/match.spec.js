@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { loginWithEmail } from './helpers/login.js';
-import { setWheelScore } from './helpers/wheel.js';
+import { enterSet } from './helpers/score.js';
 
 test('試合を記録するとホーム画面に表示される', async ({ page }) => {
   await loginWithEmail(page, process.env.TEST_EMAIL, process.env.TEST_PASSWORD);
@@ -11,9 +11,9 @@ test('試合を記録するとホーム画面に表示される', async ({ page 
 
   const opponentName = `テスト相手-${Date.now()}`;
   await page.fill('#opponent-name', opponentName);
-  await setWheelScore(page, 0, 'my', 11);
-  await setWheelScore(page, 1, 'my', 11);
-  await setWheelScore(page, 2, 'my', 11);
+  await enterSet(page, 9, 'my');
+  await enterSet(page, 9, 'my');
+  await enterSet(page, 9, 'my');
 
   await page.click('button.submit-btn');
 
